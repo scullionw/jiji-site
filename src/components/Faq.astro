@@ -1,5 +1,5 @@
 ---
-import { ISSUES_URL, LICENSE_URL, SUPPORT_EMAIL } from "../config";
+import { INTEL_RELEASE_URL, ISSUES_URL, LICENSE_URL, SUPPORT_EMAIL } from "../config";
 
 // Plain answers to what people ask first. Answers are trusted HTML (for
 // <code>); every one must stay true of the current release.
@@ -10,7 +10,7 @@ const faqs = [
   },
   {
     q: "Which platforms does it run on?",
-    a: "macOS only for now: one universal build for Apple Silicon and Intel, signed and notarized. It needs macOS 12 or later and is tested on the current release and the one before it. Linux and Windows builds aren't available yet.",
+    a: `macOS on Apple Silicon only for now, signed and notarized. It needs macOS 12 or later and is tested on the current release and the one before it. Intel Macs can run <a class="link" href="${INTEL_RELEASE_URL}">0.5.0</a>, the last build made for them. Linux and Windows builds aren't available yet.`,
   },
   {
     q: "What is it built with?",

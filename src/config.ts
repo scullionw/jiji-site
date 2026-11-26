@@ -1,12 +1,15 @@
 // Every outward-facing URL and fact the site states, in one place.
 
 export const SITE_URL = "https://jijiworkbench.com";
-export const VERSION = "0.5.0";
+export const VERSION = "0.5.1";
 
-// GitHub serves the newest release's universal DMG at this address, so the
-// link never needs bumping per release.
+// GitHub serves the newest release's DMG (Apple Silicon) at this address, so
+// the link never needs bumping per release.
 export const DOWNLOAD_URL =
-  "https://github.com/scullionw/jiji/releases/latest/download/Jiji_darwin_universal.dmg";
+  "https://github.com/scullionw/jiji/releases/latest/download/Jiji_darwin_aarch64.dmg";
+
+// The last universal build, for Intel Macs.
+export const INTEL_RELEASE_URL = "https://github.com/scullionw/jiji/releases/tag/app-v0.5.0";
 
 export const GITHUB_URL = "https://github.com/scullionw/jiji";
 export const RELEASES_URL = "https://github.com/scullionw/jiji/releases";
