@@ -1,0 +1,11 @@
+[user]
+name = "Sam Rivera"
+email = "sam@example.com"
+
+[operation]
+hostname = "studio"
+username = "sam"
+
+[ui]
+paginate = "never"
+color = "never"

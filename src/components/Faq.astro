@@ -10,7 +10,11 @@ const faqs = [
   },
   {
     q: "Which platforms does it run on?",
-    a: "macOS only for now: one universal build for Apple Silicon and Intel, signed and notarized. Linux and Windows builds aren't available yet.",
+    a: "macOS only for now: one universal build for Apple Silicon and Intel, signed and notarized. It needs macOS 12 or later and is tested on the current release and the one before it. Linux and Windows builds aren't available yet.",
+  },
+  {
+    q: "What is it built with?",
+    a: "Rust throughout. jj-lib reads and writes the repository, and the interface is drawn with GPUI, the toolkit behind the Zed editor. There is no web view.",
   },
   {
     q: "Do I need the jj CLI?",

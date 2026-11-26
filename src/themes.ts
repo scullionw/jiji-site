@@ -1,5 +1,5 @@
 // The ten palettes Jiji ships, mirrored for the page's theme switcher. Ids,
-// labels and swatches follow the app's src/lib/state/theme.svelte.ts; the
+// labels and swatches follow the app's crates/jiji-desktop/src/theme.rs; the
 // palettes themselves live in styles/tokens.css under [data-theme="<id>"].
 
 export interface SiteTheme {

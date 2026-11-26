@@ -20,6 +20,6 @@ Cloudflare Pages builds `main` (`bun run build`, output `dist/`) and serves it o
 ## Keeping it current
 
 - **Facts and links** live in [`src/config.ts`](src/config.ts). Bump `VERSION` with each app release; `DOWNLOAD_URL` always serves the newest release's DMG.
-- **Tokens**: copy the app's `src/lib/styles/tokens.css` over `src/styles/tokens.css` when the app's palette changes, and mirror theme swatches in `src/themes.ts`.
-- **Screenshots** in `public/screens/` are the app's real frontend rendered with the visual harness (`scripts/visual-harness` in the app repo) over a clone of the jj repository. The copies in `docs/images/` of the app repo come from the same captures.
+- **Tokens**: `src/styles/tokens.css` holds the page's copy of the app's ten palettes. The app defines them in `crates/jiji-desktop/src/theme.rs`; when a palette changes there, change it here and mirror the swatches in `src/themes.ts`.
+- **Screenshots** in `public/screens/` are the real app, run with its window never shown, over a clone of the jj repository with made-up demo stacks. [`scripts/screens`](scripts/screens/README.md) has the recipe. The copies in `docs/images/` of the app repo and the window in `public/og.png` come from the same captures.
 - **Claims**: every feature, FAQ answer and privacy line must stay true of the current release.
