@@ -8,9 +8,6 @@ export const VERSION = "0.6.0";
 export const DOWNLOAD_URL =
   "https://github.com/scullionw/jiji/releases/latest/download/Jiji_darwin_aarch64.dmg";
 
-// The last universal build, for Intel Macs.
-export const INTEL_RELEASE_URL = "https://github.com/scullionw/jiji/releases/tag/app-v0.5.0";
-
 export const GITHUB_URL = "https://github.com/scullionw/jiji";
 export const RELEASES_URL = "https://github.com/scullionw/jiji/releases";
 export const CHANGELOG_URL = "https://github.com/scullionw/jiji/blob/main/CHANGELOG.md";
