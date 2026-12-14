@@ -1,15 +1,41 @@
-# Screenshots
+# Workbench captures
 
-The images in `public/screens/`, the window in `public/og.png`, and
-`docs/images/workbench-{dark,light}.png` in the app repo all come from one
-pair of captures of the real app. The app runs headless (its window is never
-shown), so this can be done while you work.
+## Website tour
 
-From the app repo, build the headless app once:
+On macOS, use the Jiji checkout, Git, jj, Python 3, Node and the site's
+installed dependencies. Build from the Jiji checkout, then run the capture
+from the site root. Use absolute paths.
 
-```bash
-cargo build -p jiji-desktop --features headless
+```sh
+APP=/path/to/jiji
+cargo build --manifest-path "$APP/Cargo.toml" --locked -p jiji-desktop --features headless
+OUT="$(mktemp -d)"
+python3 scripts/screens/capture.py "$APP/target/debug/jiji-desktop" "$OUT"
 ```
+
+Inspect the six WebP files in `$OUT`. They should show a mixed schedule
+and formatting diff, just the formatting hunk checked for a split, and
+that hunk marked reviewed in the new parent. Then refresh the page assets
+and generate the 1200 × 630 link preview.
+
+```sh
+cp "$OUT"/*.webp public/screens/
+swift scripts/screens/og.swift public/og.png
+bun run build
+```
+
+[metro.py](metro.py) creates a temporary local Git and jj repository with
+a fictional author. [capture.py](capture.py) drives a separate copy for
+each color scheme. It uses the real GPUI event loop, an isolated profile,
+offline mode and the headless renderer. It checks the resulting parent
+description and encodes each 2× capture losslessly with Sharp. If the
+layout changes, update the coordinates in the capture program.
+
+## App README screenshots
+
+The earlier captures of jj itself still appear in `docs/images/` in
+the app repository and at the original `/screens/workbench-*.png` URLs.
+To reproduce them, start with the same headless binary.
 
 Then, with `HERE` this directory, `APP` the app repo and `W` an empty
 scratch directory:
@@ -33,11 +59,10 @@ for mode in light dark; do
     $APP/target/debug/jiji-desktop
   swift $HERE/frame.swift $W/raw-$mode.png $W/site-$mode.png $W/readme-$mode.png $mode
 done
-swift $HERE/og.swift public/og.png $W/site-dark.png $W/og.png
 ```
 
 `site-*.png` go to `public/screens/workbench-*.png`, `readme-*.png` to the
-app repo's `docs/images/workbench-*.png`, and `og.png` to `public/og.png`.
+app repo's `docs/images/workbench-*.png`.
 
 - `demo.py` writes small real edits to jj's source as "Sam Rivera" and ages
   them with `JJ_TIMESTAMP`. Its anchors are lines of jj's source, so one may

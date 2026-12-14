@@ -1,22 +1,25 @@
-// Every outward-facing URL and fact the site states, in one place.
-
-export const SITE_URL = "https://jijiworkbench.com";
-export const VERSION = "0.8.0";
-
-// GitHub serves the newest release's DMG (Apple Silicon) at this address, so
-// the link never needs bumping per release.
-export const DOWNLOAD_URL =
-  "https://github.com/scullionw/jiji/releases/latest/download/Jiji_darwin_aarch64.dmg";
-
+// Stable Mac downloads and the rolling prerelease deliberately use different URLs.
+export const VERSION = "0.8.1";
 export const GITHUB_URL = "https://github.com/scullionw/jiji";
-export const RELEASES_URL = "https://github.com/scullionw/jiji/releases";
-export const CHANGELOG_URL = "https://github.com/scullionw/jiji/blob/main/CHANGELOG.md";
-export const LICENSE_URL = "https://github.com/scullionw/jiji/blob/main/LICENSE";
-export const CLI_DOCS_URL = "https://github.com/scullionw/jiji/blob/main/docs/cli.md";
-export const ISSUES_URL = "https://github.com/scullionw/jiji/issues";
-
+export const RELEASES_URL = GITHUB_URL + "/releases";
+export const ALPHA_URL = RELEASES_URL + "/tag/alpha";
+export const MAC_URL = RELEASES_URL + "/latest/download/Jiji_darwin_aarch64.dmg";
+export const DOCS_URL = GITHUB_URL + "/blob/main/docs";
 export const JJ_URL = "https://github.com/jj-vcs/jj";
-export const JJPR_URL = "https://github.com/michaeldhopkins/jjpr";
+export const CHANGELOG_URL = GITHUB_URL + "/blob/main/CHANGELOG.md";
+export const LICENSE_URL = GITHUB_URL + "/blob/main/LICENSE";
+export const ISSUES_URL = GITHUB_URL + "/issues";
+
+function alpha(file: string) {
+  const url = RELEASES_URL + "/download/alpha/" + file;
+  return { url, checksum: url + ".sha256" };
+}
+
+export const WINDOWS = alpha("Jiji_alpha_windows_x86_64.zip");
+export const LINUX = [
+  { arch: "x86-64", deb: alpha("jiji_alpha_amd64.deb"), archive: alpha("Jiji_alpha_linux_x86_64.tar.gz") },
+  { arch: "ARM64", deb: alpha("jiji_alpha_arm64.deb"), archive: alpha("Jiji_alpha_linux_aarch64.tar.gz") },
+] as const;
 
 // Polar hosted checkout for the two one-time products. The app's
 // registration popover links to the same checkouts and validates the

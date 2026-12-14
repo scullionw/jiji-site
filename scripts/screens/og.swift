@@ -1,59 +1,50 @@
-// Refresh the social card: keep its text half, replace the window on the
-// right with the current dark screenshot.
-//   swift og.swift <old og.png> <site-dark.png> <out.png>
-import CoreGraphics
-import Foundation
-import ImageIO
-import UniformTypeIdentifiers
+// Render a 1200 x 630 social card from the product icon and tour.
+// Run in the site root with swift scripts/screens/og.swift <output.png>.
+import AppKit
 
-let args = CommandLine.arguments
-func load(_ path: String) -> CGImage {
-    let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil)!
-    return CGImageSourceCreateImageAtIndex(source, 0, nil)!
+let canvas = NSRect(x: 0, y: 0, width: 1200, height: 630)
+let bitmap = NSBitmapImageRep(
+    bitmapDataPlanes: nil, pixelsWide: 1200, pixelsHigh: 630, bitsPerSample: 8,
+    samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+    bytesPerRow: 0, bitsPerPixel: 0)!
+NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+NSGraphicsContext.current?.imageInterpolation = .high
+
+func color(_ hex: Int) -> NSColor {
+    NSColor(srgbRed: CGFloat(hex >> 16) / 255, green: CGFloat(hex >> 8 & 255) / 255,
+            blue: CGFloat(hex & 255) / 255, alpha: 1)
 }
-let card = load(args[1]), shot = load(args[2])
-let w = card.width, h = card.height
-let ctx = CGContext(
-    data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
-    space: CGColorSpace(name: CGColorSpace.sRGB)!,
-    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-ctx.interpolationQuality = .high
-ctx.draw(card, in: CGRect(x: 0, y: 0, width: w, height: h))
 
-// The card's ground, read from a corner pixel.
-let probe = CGContext(
-    data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
-    space: CGColorSpace(name: CGColorSpace.sRGB)!,
-    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-probe.draw(card, in: CGRect(x: -4, y: -4, width: w, height: h))
-let px = probe.data!.assumingMemoryBound(to: UInt8.self)
-let ground = CGColor(
-    srgbRed: CGFloat(px[0]) / 255, green: CGFloat(px[1]) / 255, blue: CGFloat(px[2]) / 255, alpha: 1)
+func text(_ string: String, _ x: CGFloat, _ top: CGFloat, _ size: CGFloat, _ weight: NSFont.Weight,
+          _ hex: Int, tracking: CGFloat = 0) {
+    let attrs: [NSAttributedString.Key: Any] = [
+        .font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color(hex),
+        .kern: tracking,
+    ]
+    let label = NSAttributedString(string: string, attributes: attrs)
+    label.draw(at: NSPoint(x: x, y: canvas.height - top - label.size().height))
+}
 
-let scaleBy = CGFloat(w) / 1200  // the card may be 1x or 2x
-let left = 581 * scaleBy, top = 93 * scaleBy
-ctx.setFillColor(ground)
-ctx.fill(CGRect(x: left - 12 * scaleBy, y: 0, width: CGFloat(w), height: CGFloat(h) - top + 12 * scaleBy))
+color(0x171a23).setFill()
+canvas.fill()
+NSImage(contentsOfFile: "public/jiji-icon.png")!.draw(in: NSRect(x: 51, y: 516, width: 62, height: 62))
+text("Jiji", 122, 63, 33, .semibold, 0xeff2fa, tracking: -1)
+text("A desktop", 56, 159, 60, .semibold, 0xeff2fa, tracking: -1.9)
+text("workbench for", 56, 222, 60, .semibold, 0xeff2fa, tracking: -1.9)
+text("Jujutsu", 56, 285, 60, .semibold, 0x959dff, tracking: -1.9)
+text("macOS on Apple Silicon", 58, 388, 24, .regular, 0xbbc2d4)
+text("Linux and Windows alphas", 58, 423, 24, .regular, 0xbbc2d4)
+text("jijiworkbench.com", 58, 538, 21, .medium, 0x9da6bb)
 
-let winW = 1140 * scaleBy
-let winH = winW * CGFloat(shot.height) / CGFloat(shot.width)
-let window = CGRect(x: left, y: CGFloat(h) - top - winH, width: winW, height: winH)
-let radius = 10 * scaleBy
-let outline = CGPath(roundedRect: window, cornerWidth: radius, cornerHeight: radius, transform: nil)
-ctx.saveGState()
-ctx.addPath(outline)
-ctx.clip()
-ctx.draw(shot, in: window)
-ctx.restoreGState()
-ctx.addPath(
-    CGPath(
-        roundedRect: window.insetBy(dx: 0.5, dy: 0.5), cornerWidth: radius, cornerHeight: radius,
-        transform: nil))
-ctx.setStrokeColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.16))
-ctx.setLineWidth(1)
-ctx.strokePath()
-
-let out = CGImageDestinationCreateWithURL(
-    URL(fileURLWithPath: args[3]) as CFURL, UTType.png.identifier as CFString, 1, nil)!
-CGImageDestinationAddImage(out, ctx.makeImage()!, nil)
-CGImageDestinationFinalize(out)
+let shot = NSImage(contentsOfFile: "public/screens/graph-dark.webp")!
+let width: CGFloat = 896
+let height = width * shot.size.height / shot.size.width
+let frame = NSRect(x: 499, y: (canvas.height - height) / 2, width: width, height: height)
+let shape = NSBezierPath(roundedRect: frame, xRadius: 13, yRadius: 13)
+NSGraphicsContext.saveGraphicsState()
+shape.addClip()
+shot.draw(in: frame)
+NSGraphicsContext.restoreGraphicsState()
+color(0x42485c).setStroke()
+shape.stroke()
+try bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[1]))

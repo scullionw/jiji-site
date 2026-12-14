@@ -1,104 +1,61 @@
 ---
-import { ISSUES_URL, LICENSE_URL, SUPPORT_EMAIL } from "../config";
-
-// Plain answers to what people ask first. Answers are trusted HTML (for
-// <code>); every one must stay true of the current release.
-const faqs = [
-  {
-    q: "Is it open source?",
-    a: "It is source-available under FSL-1.1-MIT. You can read, modify and redistribute it for anything except a competing commercial product, and each release becomes MIT two years after it ships.",
-  },
-  {
-    q: "Which platforms does it run on?",
-    a: "macOS on Apple Silicon only for now, signed and notarized. It needs macOS 12 or later and is tested on the current release and the one before it. Linux and Windows builds aren't available yet.",
-  },
-  {
-    q: "What is it built with?",
-    a: "Rust throughout. jj-lib reads and writes the repository, and the interface is drawn with GPUI, the toolkit behind the Zed editor. There is no web view.",
-  },
-  {
-    q: "Do I need the jj CLI?",
-    a: "No. Jiji embeds jj-lib 0.45, so it reads and writes repositories and config the way jj 0.45 does. Keep <code>jj</code> installed if you like a terminal; both work on the same repository at once. Fetch and push use Git, so <code>git</code> must be on your <code>PATH</code>.",
-  },
-  {
-    q: "Can I use it on a Git repository?",
-    a: "Yes. Opening a plain Git repository offers to set jj up in it, like <code>jj git init --colocate</code>: a <code>.jj</code> folder appears next to <code>.git</code>, your branches become bookmarks, and Git keeps working.",
-  },
-  {
-    q: "How is it different from gg, jjui or VisualJJ?",
-    a: "They are good front ends for jj: gg is a desktop app, jjui and lazyjj run in a terminal, VisualJJ and Jujutsu Kaizen live in VS Code. Jiji is a diff-first desktop workbench with stacked-PR publishing, landing and a CLI built in.",
-  },
-  {
-    q: "Is it stable?",
-    a: "It is alpha. It is meant for people who know jj well enough to sanity-check what a GUI does. Everything Jiji changes goes through jj's operation log, so <code>jj undo</code> and <code>jj op restore</code> can take any of it back.",
-  },
-  {
-    q: "How do updates work?",
-    a: "Jiji checks GitHub Releases, downloads a new version in the background, and offers to restart. It never restarts on its own.",
-  },
-  {
-    q: "How do licenses work?",
-    a: "A one-time purchase through Polar. Solo activates one device and Personal up to five. The key is checked with Polar at most once a day and keeps working offline.",
-  },
-];
+import { DOCS_URL, GITHUB_URL, ISSUES_URL, JJ_URL, LICENSE_URL, SUPPORT_EMAIL, VERSION } from "../config";
 ---
 
-<section class="band" id="faq">
-  <div class="container faq">
-    <div class="band-head">
-      <h2>Questions</h2>
-      <p>
-        Something else? <a class="link" href={ISSUES_URL}>Open an issue</a> or write to
-        <a class="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
-      </p>
-    </div>
-
-    <dl>
-      {
-        faqs.map((f) => (
-          <div class="item">
-            <dt>{f.q}</dt>
-            <dd set:html={f.a} />
-          </div>
-        ))
-      }
-    </dl>
-
-    <p class="meta">
-      The full terms are in the <a class="link" href={LICENSE_URL}>license</a>.
-    </p>
+<section id="faq" class="container section columns" aria-labelledby="faq-title">
+  <div class="section-head">
+    <h2 id="faq-title">Questions</h2>
+    <p><a href={ISSUES_URL}>Open an issue</a> or write to <a href={"mailto:" + SUPPORT_EMAIL}>{SUPPORT_EMAIL}</a>.</p>
+  </div>
+  <div>
+    <details>
+      <summary>Can I open a Git repository?</summary>
+      <p>Yes. Jiji offers to set up <a href={JJ_URL}>Jujutsu</a> next to your existing Git checkout, like <code>jj git init --colocate</code>. You get a <code>.jj</code> directory beside <code>.git</code>. Your existing Git tools still work.</p>
+    </details>
+    <details>
+      <summary>Do I need the jj command line?</summary>
+      <p>For most work, the embedded jj library is enough. The alpha uses the <code>jj</code> executable for raw commands and Gerrit operations. The separate <code>jiji</code> CLI comes with the app.</p>
+    </details>
+    <details>
+      <summary>What’s in the alpha?</summary>
+      <p>The screenshots show the alpha. It adds the Linux and Windows desktops, local review notes and checklists, a disposable demo repository, and more <a href={DOCS_URL + "/forges.md"}>hosting providers</a>. The regular macOS download is v{VERSION}.</p>
+      <p>Jiji is early software. Try a spare checkout first. Check local operations with <code>jj op log</code> before relying on a rewrite.</p>
+    </details>
+    <details>
+      <summary>What goes over the network?</summary>
+      <p>Jiji has no telemetry. On macOS v{VERSION}, Git fetches on open and every 15 minutes by default. You can change or disable that in Settings. New alpha installs start with background Git and pull request checks off.</p>
+      <p>Remote actions use your configured hosts. If you ask an external provider to suggest a change description, it receives the sample you preview.</p>
+      <p>The Mac app checks GitHub Releases for updates. If you enter a theme key, Jiji checks it with Polar at most once a day. <a href={GITHUB_URL + "#network-and-privacy"}>More about network access</a>.</p>
+    </details>
+    <details>
+      <summary>How do I update?</summary>
+      <p>On macOS, Jiji downloads updates in the background and offers to restart. On Ubuntu, install the newer <code>.deb</code>. For a portable Linux or Windows install, quit the app and replace the extracted folder.</p>
+    </details>
+    <details>
+      <summary>How is the source licensed?</summary>
+      <p>The <a href={GITHUB_URL}>source</a> is available under <a href={LICENSE_URL}>FSL-1.1-MIT</a>. You can use, modify and redistribute Jiji subject to the restriction on competing commercial use. Each version becomes MIT licensed after two years.</p>
+    </details>
   </div>
 </section>
 
 <style>
-  dl {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 clamp(20px, 4vw, 48px);
+  details { border-top: 1px solid var(--hairline); }
+  details:last-child { border-bottom: 1px solid var(--hairline); }
+  summary {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 18px;
+    cursor: pointer;
+    font-weight: 560;
+    font-size: 17px;
+    list-style: none;
   }
-
-  .item {
-    padding: var(--sp-4) 0 var(--sp-5);
-    border-top: 1px solid var(--clr-border-2);
-  }
-
-  dt {
-    font-weight: 600;
-  }
-
-  dd {
-    margin-top: var(--sp-2);
-    font-size: 0.9375rem;
-    color: var(--clr-text-2);
-  }
-
-  .meta {
-    margin-top: var(--sp-5);
-  }
-
-  @media (max-width: 760px) {
-    dl {
-      grid-template-columns: 1fr;
-    }
-  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font: normal 21px/1 var(--mono); color: var(--muted); }
+  details[open] summary::after { content: "−"; }
+  summary:hover { color: var(--link); }
+  details p { max-width: 64ch; padding-right: 18px; }
+  details p:last-child { padding-bottom: 22px; }
 </style>

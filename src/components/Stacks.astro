@@ -1,62 +1,62 @@
 ---
-import { CLI_DOCS_URL, JJPR_URL } from "../config";
+import { DOCS_URL } from "../config";
+
+const commands = [
+  ["jiji .", "Open this checkout"],
+  ["jiji status", "See PRs and checks"],
+  ["jiji publish --dry-run", "Preview pushes and PRs"],
+  ["jiji publish --draft", "Open draft PRs"],
+  ["jiji land", "Land one round"],
+  ["jiji watch", "Auto-land the stack"],
+];
 ---
 
-<section class="band" id="stacks">
-  <div class="container split">
-    <div class="copy prose">
-      <h2>Stacks become pull requests</h2>
-      <p>
-        Publish pushes a stack to GitHub as one pull request per change, in landing order,
-        and brings their bases and descriptions up to date each time you publish again.
-        Follow checks and
-        reviews in the app, land one round, or let auto-land merge the stack and rebase what
-        is left while Jiji is open. Stacks made with <a href={JJPR_URL}>jjpr</a> are
-        recognized as they are.
-      </p>
-      <p>
-        The same engine runs in your terminal as <code>jiji</code>. Every stack command takes
-        <code>--dry-run</code> and <code>--json</code>, so scripts and coding agents can
-        publish and land too. <a href={CLI_DOCS_URL}>Read the CLI guide</a>.
-      </p>
-    </div>
-    <pre class="term" aria-label="jiji command examples"><span class="prompt">$ </span>jiji status             <span class="note"># stack, PRs, landing readiness</span>
-<span class="prompt">$ </span>jiji publish --dry-run  <span class="note"># preview pushes and PR updates</span>
-<span class="prompt">$ </span>jiji publish --draft    <span class="note"># open new PRs as drafts</span>
-<span class="prompt">$ </span>jiji ready              <span class="note"># mark them ready for review</span>
-<span class="prompt">$ </span>jiji land               <span class="note"># land one round, reconcile</span>
-<span class="prompt">$ </span>jiji watch              <span class="note"># auto-land until done</span></pre>
+<section class="container section columns" id="stacks" aria-labelledby="stacks-title">
+  <div class="section-head">
+    <h2 id="stacks-title">From a stack to pull requests</h2>
+    <p>Publish one GitHub pull request per change. Edit the bottom change, then publish again to update the branches and PR bases above it.</p>
+    <p>Follow checks and reviews in the app, or use the same stack commands in your terminal.</p>
+    <p><a href={DOCS_URL + "/cli.md"}>Read the CLI guide</a></p>
+  </div>
+  <div class="shell">
+    <dl aria-label="CLI examples">
+      {commands.map(([command, meaning]) => (
+        <div>
+          <dt><span aria-hidden="true">$ </span><code>{command}</code></dt>
+          <dd><span aria-hidden="true"># </span>{meaning}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="small"><span class="badge">alpha</span> Try <code>jiji demo</code> offline. It uses real local Git branches and simulates the pull requests and CI.</p>
   </div>
 </section>
 
 <style>
-  .split {
+  .shell { align-self: start; }
+  dl {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: clamp(28px, 5vw, 64px);
-    align-items: start;
+    gap: 11px;
+    font: 14px/1.55 var(--mono);
+    padding: clamp(18px, 3vw, 34px);
+    border-radius: 12px;
+    border: 1px solid var(--hairline);
+    background: var(--tint);
   }
-
-  h2 {
-    font-size: var(--fs-h2);
-    margin-bottom: var(--sp-4);
+  dl > div { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  code { font-size: 1em; font-weight: 500; }
+  dt span { color: var(--link); user-select: none; }
+  dd { color: var(--muted); }
+  .shell p { margin-top: 15px; }
+  .badge { margin-right: 4px; }
+  @media (min-width: 791px) and (max-width: 1024px), (max-width: 600px) {
+    dl { font-size: 13px; padding: 19px; }
+    dl > div { grid-template-columns: auto 1fr; }
+    dd { text-align: right; }
+    dd span { display: none; }
   }
-
-  .copy p {
-    color: var(--clr-text-2);
-  }
-
-  .copy p + p {
-    margin-top: var(--sp-4);
-  }
-
-  .term {
-    margin-top: var(--sp-1);
-  }
-
-  @media (max-width: 860px) {
-    .split {
-      grid-template-columns: 1fr;
-    }
+  @media (max-width: 500px) {
+    dl { gap: 13px; font-size: 14px; }
+    dl > div { grid-template-columns: 1fr; gap: 1px; }
+    dd { text-align: left; font-size: 13px; padding-left: 2.2ch; }
   }
 </style>

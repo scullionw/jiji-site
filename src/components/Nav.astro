@@ -1,59 +1,72 @@
 ---
+import Icon from "./Icon.astro";
 import Logo from "./Logo.astro";
-import { DOWNLOAD_URL, GITHUB_URL } from "../config";
+import { GITHUB_URL, RELEASES_URL, VERSION } from "../config";
 ---
-
-<header class="nav">
-  <div class="container nav-inner">
-    <Logo size={22} />
-    <nav class="links" aria-label="Primary">
-      <a href="#features">Features</a>
-      <a href="#stacks">Stacks</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
-      <a href={GITHUB_URL}>GitHub</a>
-    </nav>
-    <a class="btn primary small" href={DOWNLOAD_URL}>Download</a>
-  </div>
+<a href="#main" class="skip">Skip to content</a>
+<header class="container">
+  <Logo />
+  <a class="version" href={RELEASES_URL + "/latest"}>v{VERSION}</a>
+  <nav aria-label="Main">
+    <a href="#features">Tour</a>
+    <a href="#downloads">Downloads</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a class="source" href={GITHUB_URL}><Icon name="github" size={19} /> GitHub</a>
+    <button id="scheme" aria-label="Switch color scheme" type="button" hidden>
+      <span class="moon"><Icon name="moon" /></span>
+      <span class="sun"><Icon name="sun" /></span>
+    </button>
+  </nav>
 </header>
 
-<style>
-  .nav {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    height: var(--nav-h);
-    background: var(--clr-bg-0);
-    border-bottom: 1px solid var(--clr-border-2);
-  }
+<script>
+  import { themes, STORAGE_KEY, DARK_DEFAULT, LIGHT_DEFAULT } from "../themes";
 
-  .nav-inner {
-    height: 100%;
-    display: flex;
-    align-items: center;
-    gap: var(--sp-5);
-  }
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>("#scheme")!;
+  const choices = document.querySelectorAll<HTMLInputElement>('input[name="theme"]');
+  const preview = document.querySelector<HTMLElement>("#theme-name")!;
 
-  .links {
-    display: flex;
-    align-items: center;
-    gap: clamp(12px, 2.4vw, 24px);
-    margin-left: auto;
-    font-size: 0.9rem;
-  }
-
-  .links a {
-    color: var(--clr-text-2);
-    transition: color var(--t-fast) var(--ease-out);
-  }
-
-  .links a:hover {
-    color: var(--clr-text-1);
-  }
-
-  @media (max-width: 640px) {
-    .links a:not(:last-child) {
-      display: none;
+  function applyTheme(id: string, save = true) {
+    const theme = themes.find((item) => item.id === id);
+    if (!theme) return;
+    root.dataset.theme = id;
+    root.dataset.scheme = theme.scheme;
+    const label = theme.scheme === "dark" ? "Use light theme" : "Use dark theme";
+    toggle.setAttribute("aria-label", label);
+    toggle.title = label;
+    preview.textContent = theme.label;
+    for (const choice of choices) choice.checked = choice.value === id;
+    if (save) {
+      try { localStorage.setItem(STORAGE_KEY, id); } catch {}
+      document.dispatchEvent(new Event("themechange"));
     }
   }
+
+  applyTheme(root.dataset.theme!, false);
+  toggle.hidden = false;
+  toggle.addEventListener("click", () => {
+    applyTheme(root.dataset.scheme === "dark" ? LIGHT_DEFAULT : DARK_DEFAULT);
+  });
+  for (const choice of choices) choice.addEventListener("change", () => applyTheme(choice.value));
+</script>
+
+<style>
+  header, nav, .source, button { display: flex; align-items: center; }
+  header { height: 70px; gap: 14px; }
+  .version { color: var(--muted); font: 13px var(--mono); }
+  nav { gap: clamp(16px, 2.2vw, 32px); margin-left: auto; font-size: 14px; font-weight: 500; }
+  .source { color: var(--ink); gap: 7px; }
+  button { height: 36px; width: 36px; justify-content: center; border: 1px solid var(--hairline); border-radius: 50%; }
+  :global(.js) button[hidden] { display: flex !important; visibility: hidden; }
+  button:hover { background: var(--tint); }
+  .source:hover, .version:hover { color: var(--link); }
+  :global([data-scheme="dark"]) .moon, :global([data-scheme="light"]) .sun { display: none; }
+  @media (max-width: 670px) {
+    header { height: 64px; }
+    nav a:not(.source, [href="#downloads"]) { display: none; }
+    .version { display: none; }
+  }
+  @media (max-width: 380px) { nav a[href="#downloads"] { display: none; } }
 </style>

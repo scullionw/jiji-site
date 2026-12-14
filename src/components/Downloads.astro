@@ -1,0 +1,91 @@
+---
+import Icon from "./Icon.astro";
+import { ALPHA_URL, DOCS_URL, GITHUB_URL, LINUX, MAC_URL, RELEASES_URL, VERSION, WINDOWS } from "../config";
+
+const platforms = [
+  {
+    id: "linux", name: "Linux",
+    requirements: "Built on Ubuntu 24.04. Requires glibc 2.39 or later, Vulkan, and X11 or Wayland.",
+    packages: LINUX.flatMap(({ arch, deb, archive }) => [
+      { arch, format: "Ubuntu .deb", ...deb },
+      { arch, format: "Portable .tar.gz", ...archive },
+    ]),
+  },
+  {
+    id: "windows", name: "Windows",
+    requirements: "Use Windows 11 or a recent Windows 10 build with Direct3D 11 and Git for Windows. Extract the ZIP and run jiji-desktop.exe.",
+    packages: [{ arch: "x86-64", format: "Portable .zip", ...WINDOWS }],
+  },
+] as const;
+---
+
+<section id="downloads" class="container section columns" aria-labelledby="downloads-title">
+  <div class="section-head">
+    <h2 id="downloads-title">Downloads</h2>
+    <p>Each download includes the desktop app and the <code>jiji</code> CLI. Put Git on your <code>PATH</code> for network operations.</p>
+    <p>Linux and Windows are <strong>alpha only</strong>. The binaries are unsigned and updates are manual.
+      Try the built-in demo or a disposable checkout first.</p>
+    <p><a href={ALPHA_URL}>Alpha releases on GitHub</a></p>
+  </div>
+  <div class="platforms">
+    <div class="platform" id="macos">
+      <h3><Icon name="apple" size={22} /> macOS <span class="small">v{VERSION}</span></h3>
+      <p class="small">Signed and notarized. Updates in the app.</p>
+      <div class="file">
+        <span>Apple Silicon</span>
+        <a href={MAC_URL} aria-label="Download the macOS disk image .dmg for Apple Silicon"><Icon name="download" size={16} /> Disk image .dmg</a>
+        <a class="extra" href={GITHUB_URL + "#homebrew-on-apple-silicon"}>Homebrew</a>
+      </div>
+    </div>
+    {platforms.map(({ id, name, requirements, packages }) => (
+      <div class="platform" id={id}>
+        <div class="platform-heading">
+          <h3><Icon name={id} size={id === "linux" ? 23 : 19} /> {name} <span class="badge">alpha</span></h3>
+          <a class="link small" aria-label={"Install guide for " + name} href={DOCS_URL + "/platforms.md#" + id}>Install guide</a>
+        </div>
+        <p class="small">{requirements}</p>
+        {packages.map(({ arch, format, url, checksum }) => (
+          <div class="file">
+            <span>{arch}</span>
+            <a href={url} aria-label={"Download " + name + " " + arch + " " + format + " alpha"}>
+              <Icon name="download" size={16} />{format}
+            </a>
+            <a class="extra" href={checksum} aria-label={"SHA-256 for " + name + " " + arch + " " + format}>
+              SHA-256
+            </a>
+          </div>
+        ))}
+      </div>
+    ))}
+    <p class="small">Looking for an older version? <a href={RELEASES_URL}>Browse releases</a>.</p>
+  </div>
+</section>
+<style>
+  .platform-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .platform + .platform { margin-top: 32px; }
+  h3 { display: flex; align-items: center; gap: 9px; }
+  h3 span { letter-spacing: 0; font-weight: 500; }
+  .platform p { margin-block: 9px 13px; }
+  .file {
+    display: grid;
+    grid-template-columns: minmax(8em, 30%) 1fr auto;
+    column-gap: 10px;
+    align-items: center;
+    border-top: 1px solid var(--hairline);
+    font-size: 15px;
+  }
+  .file span { color: var(--ink); font-weight: 540; }
+  .file a { display: flex; align-items: center; gap: 7px; color: var(--link); width: fit-content; min-height: 44px; padding-block: 10px; }
+  .file a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .file .extra { font-size: 13px; color: var(--muted); }
+  .platforms > p { margin-top: 24px; }
+  @media (max-width: 490px) {
+    .file { grid-template-columns: max(6.6em, 26%) 1fr auto; column-gap: 9px; font-size: 14px; }
+    .file a { gap: 5px; }
+    .file .extra { font-size: 12px; }
+  }
+  @media (max-width: 395px) {
+    .file { font-size: 13px; }
+    .file :global(svg) { display: none; }
+  }
+</style>

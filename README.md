@@ -1,25 +1,40 @@
-# jiji-site
+# Jiji website
 
-The website for [Jiji](https://github.com/scullionw/jiji), a desktop workbench for [Jujutsu](https://github.com/jj-vcs/jj), served at [jijiworkbench.com](https://jijiworkbench.com).
+[jijiworkbench.com](https://jijiworkbench.com) is the static Astro site for
+[Jiji](https://github.com/scullionw/jiji). The page, download links and FAQ
+work without JavaScript. The interactive tour and theme switcher use local
+assets and store only the chosen theme in the browser.
 
-A static [Astro](https://astro.build) site. `src/styles/tokens.css` is a verbatim copy of the app's design tokens, so the page uses the product's surfaces, type and ten themes; the pricing section's swatches re-theme the page.
+## Development
 
-## Develop
-
-```bash
-bun install
-bun run dev      # http://localhost:4321
-bun run build    # static output in dist/
-bun run preview  # serve the built site locally
+```sh
+bun install --frozen-lockfile
+bun run dev
+bun run build
+bun run check:downloads
+bun run preview
 ```
 
-## Deploy
+Cloudflare Pages builds `main` with `bun run build` and serves `dist/`.
+Pushing to `main` deploys the site.
 
-Cloudflare Pages builds `main` (`bun run build`, output `dist/`) and serves it on `jijiworkbench.com`. Pushing `main` deploys.
+## Updating the download links
 
-## Keeping it current
+- Set `VERSION` in [src/config.ts](src/config.ts) to the latest regular
+  macOS release. The signed Apple Silicon DMG follows GitHub's latest
+  release, as does the version link in the header.
+- Windows and Linux are alpha only. All five packages and their checksum
+  files use the rolling `alpha` tag. Their names match
+  [the packaging script](https://github.com/scullionw/jiji/blob/main/scripts/package-alpha.py).
+  Wait for the alpha to publish before adding any new links.
+- Run `bun run check:downloads --live` after building to compare the rendered
+  links with the two public GitHub releases. It fetches release metadata,
+  without downloading the binaries.
+- Keep the regular Mac features, network defaults and platform requirements
+  distinct from the alpha. Check them against the tagged README and the
+  [alpha install notes](https://github.com/scullionw/jiji/blob/main/docs/platforms.md).
 
-- **Facts and links** live in [`src/config.ts`](src/config.ts). Bump `VERSION` with each app release; `DOWNLOAD_URL` always serves the newest release's DMG.
-- **Tokens**: `src/styles/tokens.css` holds the page's copy of the app's ten palettes. The app defines them in `crates/jiji-desktop/src/theme.rs`; when a palette changes there, change it here and mirror the swatches in `src/themes.ts`.
-- **Screenshots** in `public/screens/` are the real app, run with its window never shown, over a clone of the jj repository with made-up demo stacks. [`scripts/screens`](scripts/screens/README.md) has the recipe. The copies in `docs/images/` of the app repo and the window in `public/og.png` come from the same captures.
-- **Claims**: every feature, FAQ answer and privacy line must stay true of the current release.
+The ten palettes in [tokens.css](src/styles/tokens.css) and the names in
+[themes.ts](src/themes.ts) come from `crates/jiji-desktop/src/theme.rs`.
+The [screenshot instructions](scripts/screens/README.md) cover the Metro
+tour, social card and the older jj project captures.
