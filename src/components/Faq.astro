@@ -5,7 +5,10 @@ import { DOCS_URL, GITHUB_URL, ISSUES_URL, JJ_URL, LICENSE_URL, SUPPORT_EMAIL, V
 <section id="faq" class="container section columns" aria-labelledby="faq-title">
   <div class="section-head">
     <h2 id="faq-title">Questions</h2>
-    <p><a href={ISSUES_URL}>Open an issue</a> or write to <a href={"mailto:" + SUPPORT_EMAIL}>{SUPPORT_EMAIL}</a>.</p>
+    <p>
+      <a href={ISSUES_URL}>Open an issue</a> or write to
+      <a class="email" href={"mailto:" + SUPPORT_EMAIL}>{SUPPORT_EMAIL}</a><noscript>{SUPPORT_EMAIL.replace("@", " [at] ")}</noscript>.
+    </p>
   </div>
   <div>
     <details>
@@ -26,6 +29,7 @@ import { DOCS_URL, GITHUB_URL, ISSUES_URL, JJ_URL, LICENSE_URL, SUPPORT_EMAIL, V
       <p>Jiji has no telemetry. On macOS v{VERSION}, Git fetches on open and every 15 minutes by default. You can change or disable that in Settings. New alpha installs start with background Git and pull request checks off.</p>
       <p>Remote actions use your configured hosts. If you ask an external provider to suggest a change description, it receives the sample you preview.</p>
       <p>The Mac app checks GitHub Releases for updates. If you enter a theme key, Jiji checks it with Polar at most once a day. <a href={GITHUB_URL + "#network-and-privacy"}>More about network access</a>.</p>
+      <p>This website uses <a href="https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/">Cloudflare Web Analytics</a> to measure page load times.</p>
     </details>
     <details>
       <summary>How do I update?</summary>

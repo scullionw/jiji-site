@@ -16,7 +16,9 @@ bun run preview
 ```
 
 Cloudflare Pages builds `main` with `bun run build` and serves `dist/`.
-Pushing to `main` deploys the site.
+Pushing to `main` deploys the site. Cloudflare adds Web Analytics and
+email protection to browser requests. Check the live page with and
+without JavaScript after changing the FAQ or the contact links.
 
 ## Updating the download links
 

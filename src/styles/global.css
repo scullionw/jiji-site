@@ -55,6 +55,8 @@ img { display: block; width: 100%; height: auto; }
 svg { display: block; flex: none; }
 code { font: .89em/1.45 var(--mono); color: var(--ink); }
 [hidden] { display: none !important; }
+/* Cloudflare decodes the email links with JavaScript. */
+html:not(.js) .email { display: none; }
 .container { width: min(var(--max), 100% - 2 * var(--pad)); margin-inline: auto; }
 .section { border-top: 1px solid var(--hairline); padding-block: var(--space); }
 .columns {
