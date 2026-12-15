@@ -13,7 +13,7 @@ const platforms = [
   },
   {
     id: "windows", name: "Windows",
-    requirements: "Use Windows 11 or a recent Windows 10 build with Direct3D 11 and Git for Windows. Extract the ZIP and run jiji-desktop.exe.",
+    requirements: "Windows 11 or a recent Windows 10 build with Direct3D 11 and Git for Windows. The ZIP has a Minisign signature. The executables lack Authenticode signatures, so Windows may show “Unknown publisher”.",
     packages: [{ arch: "x86-64", format: "Portable .zip", ...WINDOWS }],
   },
 ] as const;
@@ -23,9 +23,11 @@ const platforms = [
   <div class="section-head">
     <h2 id="downloads-title">Downloads</h2>
     <p>Each download includes the desktop app and the <code>jiji</code> CLI. Put Git on your <code>PATH</code> for network operations.</p>
-    <p>Linux and Windows are <strong>alpha only</strong>. The binaries are unsigned and updates are manual.
-      Try the built-in demo or a disposable checkout first.</p>
-    <p><a href={ALPHA_URL}>Alpha releases on GitHub</a></p>
+    <p>Linux and Windows are <strong>alpha only</strong>. Install updates manually. Try the built-in demo or a disposable checkout first.</p>
+    <p>Before installing either alpha,
+      <a href={DOCS_URL + "/platforms.md#verify-a-download"}>verify the package with Minisign</a> using the signature in the same row.</p>
+    <p class="small"><a href="/jiji-release.pub" download>Public key</a> <code>368D6BB7A205446E</code><br />
+      <a href={ALPHA_URL}>Alpha releases on GitHub</a></p>
   </div>
   <div class="platforms">
     <div class="platform" id="macos">
@@ -44,15 +46,16 @@ const platforms = [
           <a class="link small" aria-label={"Install guide for " + name} href={DOCS_URL + "/platforms.md#" + id}>Install guide</a>
         </div>
         <p class="small">{requirements}</p>
-        {packages.map(({ arch, format, url, checksum }) => (
+        {packages.map(({ arch, format, url, signature, checksum }) => (
           <div class="file">
             <span>{arch}</span>
             <a href={url} aria-label={"Download " + name + " " + arch + " " + format + " alpha"}>
               <Icon name="download" size={16} />{format}
             </a>
-            <a class="extra" href={checksum} aria-label={"SHA-256 for " + name + " " + arch + " " + format}>
-              SHA-256
-            </a>
+            <div class="verify">
+              <a class="extra" href={signature} aria-label={"Signature for " + name + " " + arch + " " + format}>Signature</a>
+              <a class="extra" href={checksum} aria-label={"SHA-256 for " + name + " " + arch + " " + format}>SHA-256</a>
+            </div>
           </div>
         ))}
       </div>
@@ -78,9 +81,11 @@ const platforms = [
   .file a { display: flex; align-items: center; gap: 7px; color: var(--link); width: fit-content; min-height: 44px; padding-block: 10px; }
   .file a:hover { text-decoration: underline; text-underline-offset: .2em; }
   .file .extra { font-size: 13px; color: var(--muted); }
+  .verify { display: flex; gap: clamp(12px, 1.6vw, 22px); }
   .platforms > p { margin-top: 24px; }
   @media (max-width: 490px) {
     .file { grid-template-columns: max(6.6em, 26%) 1fr auto; column-gap: 9px; font-size: 14px; }
+    .platform:not(#macos) .file { grid-template-columns: 4.2em 1fr auto; }
     .file a { gap: 5px; }
     .file .extra { font-size: 12px; }
   }

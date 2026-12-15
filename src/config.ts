@@ -12,7 +12,7 @@ export const ISSUES_URL = GITHUB_URL + "/issues";
 
 function alpha(file: string) {
   const url = RELEASES_URL + "/download/alpha/" + file;
-  return { url, checksum: url + ".sha256" };
+  return { url, signature: url + ".minisig", checksum: url + ".sha256" };
 }
 
 export const WINDOWS = alpha("Jiji_alpha_windows_x86_64.zip");
