@@ -1,9 +1,9 @@
 # Jiji website
 
 [jijiworkbench.com](https://jijiworkbench.com) is the static Astro site for
-[Jiji](https://github.com/scullionw/jiji). The page, download links and FAQ
-work without JavaScript. The interactive tour and theme switcher use local
-assets and store only the chosen theme in the browser.
+[Jiji](https://github.com/scullionw/jiji). The workbench tour, interactive landing plans,
+download links and FAQ work without JavaScript. The theme switcher stores
+only the chosen theme in the browser. All screenshots are served locally.
 
 ## Development
 
@@ -39,5 +39,5 @@ without JavaScript after changing the FAQ or the contact links.
 
 The ten palettes in [tokens.css](src/styles/tokens.css) and the names in
 [themes.ts](src/themes.ts) come from `crates/jiji-desktop/src/theme.rs`.
-The [screenshot instructions](scripts/screens/README.md) cover the Metro
-tour, social card and the older jj project captures.
+The [screenshot instructions](scripts/screens/README.md) cover the seven-file
+diff, split, PR landing states, social card and older jj project captures.

@@ -1,154 +1,95 @@
 ---
 import Icon from "./Icon.astro";
+import Screenshot from "./Screenshot.astro";
 
 const steps = [
   {
     id: "graph",
     name: "Graph & diff",
-    caption: "One change extends tram service to midnight and fixes how the clock displays minutes.",
-    alt: "The Metro graph beside a diff that changes tram service hours and pads minutes with a leading zero.",
+    alt: "Jiji shows six workstreams and a seven-file change, with four side-by-side TypeScript diffs in view.",
   },
   {
     id: "split",
     name: "Split",
-    caption: "Press X to split. Select the formatting hunk in schedule.js and give it its own description.",
-    alt: "Only the timeLabel hunk is checked. Its description reads “Pad single-digit minutes”.",
+    alt: "Three lines in header.ts are checked for a new change. The filename edits in the same hunk are unchecked.",
   },
   {
-    id: "review",
-    name: "Review",
-    caption: "The graph now has two changes. Review the formatting fix on its own.",
-    alt: "Run trams through midnight sits above Pad single-digit minutes. The formatting hunk is marked reviewed.",
+    id: "land",
+    name: "Land PRs",
+    alt: "Ready to land. Both pull requests have passed checks and been approved. A nine-step plan lists the merge, verification and rebase.",
   },
 ] as const;
 ---
 
-<figure id="features" class="tour">
+<fieldset id="features" class="tour">
+  <legend class="sr-only">Explore the Jiji workbench</legend>
   <div class="toolbar">
-    <span class="meta"><span class="dot"></span>Alpha preview</span>
-    <fieldset hidden>
-      <legend class="sr-only">Explore the workbench</legend>
-      {steps.map((step, index) => (
-        <label>
-          <input type="radio" name="step" value={step.id} checked={index === 0}
-            data-alt={step.alt} data-caption={step.caption} />
-          <Icon name={step.id} size={17} />
-          {step.name}
-        </label>
-      ))}
-    </fieldset>
-    <a class="large" href="/screens/graph-light.webp" target="_blank" rel="noopener"
-      aria-label="Open full-size screenshot in a new tab">
-      <span>Full size</span><Icon name="expand" size={16} />
-    </a>
+    {steps.map(({ id, name }, index) => (
+      <label>
+        <input class="sr-only" type="radio" name="step" value={id} checked={index === 0} />
+        <Icon name={id} size={18} />
+        <span>{name}{id === "split" && <span class="long"> by line</span>}</span>
+      </label>
+    ))}
+    <span class="meta">Alpha preview</span>
   </div>
-  <a class="screen" href="/screens/graph-light.webp" target="_blank" rel="noopener"
-    title="Open full-size screenshot in a new tab">
-    <picture>
-      <source media="(prefers-color-scheme: dark) and (scripting: enabled)" srcset="/screens/graph-dark.webp" />
-      <img src="/screens/graph-light.webp" width="2400" height="1312"
-        fetchpriority="high" alt={steps[0].alt} />
-    </picture>
-    <span class="sr-only">Open full size in a new tab</span>
-  </a>
-  <figcaption class="small">
-    <span aria-live="polite">{steps[0].caption}</span>
-    <noscript>
-      <a class="link" href="/screens/split-light.webp">Split</a> ·
-      <a class="link" href="/screens/review-light.webp">Review</a>
-    </noscript>
-  </figcaption>
-</figure>
-
-<script>
-  const tour = document.querySelector<HTMLElement>(".tour")!;
-  const screen = tour.querySelector<HTMLAnchorElement>(".screen")!;
-  const enlarge = tour.querySelector<HTMLAnchorElement>(".large")!;
-  const controls = tour.querySelector("fieldset")!;
-  const image = screen.querySelector("img")!;
-  const source = screen.querySelector("source")!;
-  const caption = tour.querySelector<HTMLElement>("[aria-live]")!;
-
-  function showStep() {
-    const active = controls.querySelector<HTMLInputElement>(":checked")!;
-    const dark = document.documentElement.dataset.scheme === "dark";
-    const path = "/screens/" + active.value;
-    source.media = dark ? "all" : "not all";
-    source.srcset = path + "-dark.webp";
-    image.src = path + "-light.webp";
-    image.alt = active.dataset.alt!;
-    enlarge.href = screen.href = dark ? source.srcset : image.src;
-    caption.textContent = active.dataset.caption!;
-  }
-
-  controls.addEventListener("change", showStep);
-  document.addEventListener("themechange", showStep);
-  showStep();
-  controls.hidden = false;
-</script>
+  {steps.map(({ id, alt }, index) => (
+    <figure class={id}>
+      <Screenshot name={id} alt={alt} primary={index === 0}>
+        <span class="large" aria-hidden="true"><Icon name="expand" size={16} /><span>Full size</span></span>
+      </Screenshot>
+      <figcaption class="small">
+        {id === "graph" && <>This seven-file change opens in one continuous diff. Press <kbd>[</kbd> or <kbd>]</kbd> to jump between files.</>}
+        {id === "split" && <>Press <kbd>X</kbd> and select the three lines that pin the file header. The other edits stay in a separate change.</>}
+        {id === "land" && <>Merge <code>#41</code> first, verify it on <code>main</code>, then rebase <code>#42</code> and wait for checks to pass again.</>}
+      </figcaption>
+    </figure>
+  ))}
+</fieldset>
 
 <style>
-  figure { margin-top: clamp(26px, 2.6vw, 40px); text-align: center; }
-  .toolbar {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-  .meta, .large {
-    display: inline-flex;
-    gap: 8px;
-    align-items: center;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-  .large { grid-column: 3; justify-self: end; padding: 9px 2px 9px 8px; }
-  .large:hover { color: var(--link); }
-  fieldset {
-    display: inline-flex;
-    margin: 0;
-    padding: 0;
-    gap: clamp(2px, 1.1vw, 16px);
-    border: none;
-    min-width: 0;
-  }
+  .tour { --gap: 14px; margin: clamp(18px, 1.9vw, 30px) 0 0; }
+  .toolbar, label, .large { display: flex; align-items: center; }
+  .toolbar { gap: 8px; margin-bottom: var(--gap); padding-right: 92px; }
   label {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 9px 14px;
+    position: relative;
+    gap: 8px;
+    padding: 9px 13px;
     font-size: 14px;
     font-weight: 500;
-    line-height: 1.35;
+    line-height: 20px;
     cursor: pointer;
     border-radius: 7px;
+    color: var(--muted);
   }
-  label:hover { background: var(--tint); }
-  label:has(:checked) { font-weight: 600; background: var(--highlight); color: var(--link); }
+  label:hover { color: var(--ink); background: var(--tint); }
+  label:has(:checked) { background: var(--highlight); color: var(--link); }
   label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
-  input { appearance: none; position: absolute; opacity: 0; margin: 0; }
-  .screen {
-    position: relative;
-    display: block;
-    border-radius: clamp(6px, 1.1vw, 14px);
-    cursor: zoom-in;
-    box-shadow: 0 0 0 1px var(--hairline), 0 16px 50px -10px rgb(12 19 44 / .15), 0 3px 6px rgb(12 19 44 / .06);
+  .meta, .large { font-size: 13px; color: var(--muted); }
+  .meta { margin-left: auto; padding-right: 16px; border-right: 1px solid var(--hairline); }
+  .large { position: absolute; gap: 7px; right: 0; bottom: calc(100% + var(--gap)); height: 38px; }
+  .large:hover { color: var(--link); }
+  .tour:not(:has([value="graph"]:checked)) .graph,
+  .tour:not(:has([value="split"]:checked)) .split,
+  .tour:not(:has([value="land"]:checked)) .land { display: none; }
+  @supports not selector(:has(*)) { .toolbar, .large { display: none; } }
+  figcaption { text-align: center; padding-top: 24px; text-wrap: balance; }
+  @media (min-width: 941px) and (max-height: 830px) { .tour { margin-top: 16px; --gap: 10px; } }
+  @media (max-width: 730px) {
+    .toolbar { padding-right: 40px; gap: 4px; }
+    .large { width: 38px; justify-content: center; }
+    .meta, .large span { display: none; }
   }
-  .screen img { border-radius: clamp(6px, 1.1vw, 14px); }
-  @media (max-width: 695px) {
-    .toolbar { grid-template-columns: auto 1fr; }
-    :global(.js) .meta, .large span { display: none; }
-    .large { grid-column: 2; padding: 10px; }
+  @media (max-width: 530px) {
+    .tour { --gap: 10px; }
+    .toolbar { gap: 2px; }
+    label { font-size: 13px; gap: 5px; padding-inline: 9px; }
+    label :global(svg) { width: 16px; }
+    .long { display: none; }
+    figcaption { padding-top: 18px; font-size: 13px; }
   }
-  figcaption { padding-top: 22px; text-wrap: balance; }
-  @media (max-width: 480px) {
-    .toolbar { margin-bottom: 9px; }
-    label { font-size: 13px; padding: 10px 9px; gap: 5px; }
-    figcaption { font-size: 13px; padding-top: 17px; }
-  }
-  @media (max-width: 350px) {
-    label { padding-inline: 7px; }
+  @media (max-width: 370px) {
+    label { padding-inline: 8px; }
     label :global(svg) { display: none; }
   }
 </style>

@@ -1,0 +1,65 @@
+---
+interface Props {
+  name: string;
+  alt: string;
+  primary?: boolean;
+  detail?: boolean;
+}
+const { name, alt, primary = false, detail = false } = Astro.props;
+const path = "/screens/" + name;
+---
+
+<a class:list={["screen", { detail }]} href={path + "-light.webp"} target="_blank" rel="noopener">
+  <slot />
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (scripting: enabled)" srcset={path + "-dark.webp"} />
+    <img src={path + "-light.webp"} width="3200" height="1900" alt={alt}
+      fetchpriority={primary ? "high" : "auto"} loading={primary ? "eager" : "lazy"} />
+  </picture>
+  <!-- AppKit draws the window controls outside the headless renderer. -->
+  {!detail && (
+    <svg class="lights" viewBox="0 0 54 14" aria-hidden="true">
+      <circle cx="7" cy="7" r="6" fill="#ff5f57" />
+      <circle cx="27" cy="7" r="6" fill="#febc2e" />
+      <circle cx="47" cy="7" r="6" fill="#28c840" />
+    </svg>
+  )}
+  <span class="sr-only">Open the full screenshot in a new tab</span>
+</a>
+
+<script>
+  function matchScreens() {
+    const dark = document.documentElement.dataset.scheme === "dark";
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(".screen")) {
+      const source = link.querySelector("source")!;
+      source.media = dark ? "all" : "not all";
+      link.href = dark ? source.srcset : link.querySelector("img")!.src;
+    }
+  }
+  document.addEventListener("themechange", matchScreens);
+  matchScreens();
+</script>
+
+<style>
+  .screen, picture { display: block; position: relative; border-radius: clamp(6px, .9vw, 13px); }
+  .screen { cursor: zoom-in; }
+  picture {
+    overflow: hidden;
+    background: var(--frame);
+    box-shadow: 0 0 0 1px var(--edge), 0 18px 46px -14px rgb(14 20 49 / .2), 0 3px 7px rgb(14 20 49 / .08);
+  }
+  .lights {
+    position: absolute;
+    left: .875%;
+    top: 1.474%;
+    width: 3.375%;
+    pointer-events: none;
+  }
+  /* Focus the stack example on the verdict and landing order. The link
+     always opens the entire window, captured at 1600 × 950 points. */
+  .detail picture {
+    aspect-ratio: 1276 / 408;
+    box-shadow: 0 0 0 1px var(--edge), 0 6px 24px -8px rgb(14 20 49 / .14);
+  }
+  .detail img { position: absolute; width: calc(100% * 1600 / 1276); right: 0; top: calc(-100% * 104 / 408); }
+</style>

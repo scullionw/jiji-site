@@ -1,5 +1,25 @@
 ---
 import { DOCS_URL } from "../config";
+import Screenshot from "./Screenshot.astro";
+import Icon from "./Icon.astro";
+
+const states = [
+  {
+    id: "blocked", name: "Blocked",
+    alt: "Landing is blocked by a failing check on #41. The draft above it has requested changes.",
+    caption: "A check failed on #41. Fix it before merging either pull request.",
+  },
+  {
+    id: "waiting", name: "Waiting",
+    alt: "Checks are running on #41. The checks on #42 passed, but a reviewer still needs to approve it.",
+    caption: "Checks are running on #41. GitHub can merge it automatically when they pass. #42 still needs approval.",
+  },
+  {
+    id: "land", name: "Ready",
+    alt: "Both pull requests are approved and passing. The landing order runs from #41 at the bottom to #42 at the top.",
+    caption: "Both PRs are approved. Jiji can merge #41 now and queue #42 until checks pass on the new base.",
+  },
+] as const;
 
 const commands = [
   ["jiji .", "Open this checkout"],
@@ -11,52 +31,97 @@ const commands = [
 ];
 ---
 
-<section class="container section columns" id="stacks" aria-labelledby="stacks-title">
-  <div class="section-head">
-    <h2 id="stacks-title">From a stack to pull requests</h2>
-    <p>Publish one GitHub pull request per change. Edit the bottom change, then publish again to update the branches and PR bases above it.</p>
-    <p>Follow checks and reviews in the app, or use the same stack commands in your terminal.</p>
-    <p><a href={DOCS_URL + "/cli.md"}>Read the CLI guide</a></p>
+<section class="container section" id="stacks" aria-labelledby="stacks-title">
+  <h2 id="stacks-title">Land stacked pull requests</h2>
+  <div class="intro">
+    <p>
+      Publish a GitHub PR for each change. Jiji checks what can merge, verifies each
+      merge on <code>main</code>, then rebases the rest of the stack.
+    </p>
+    <fieldset>
+      <legend class="sr-only">Stack status</legend>
+      {states.map(({ id, name }) => (
+        <label class={id}>
+          <input class="sr-only" type="radio" name="status" value={id} checked={id === "land"} />
+          <Icon name={id === "land" ? "ready" : id} size={16} />
+          {name}
+        </label>
+      ))}
+    </fieldset>
   </div>
-  <div class="shell">
-    <dl aria-label="CLI examples">
+  {states.map(({ id, alt, caption }) => (
+    <figure class={id}>
+      <Screenshot name={id} alt={alt} detail />
+      <figcaption class="small">{caption}</figcaption>
+    </figure>
+  ))}
+
+  <details>
+    <summary><Icon name="terminal" /> Stack commands for the terminal</summary>
+    <dl aria-label="Jiji CLI examples">
       {commands.map(([command, meaning]) => (
         <div>
           <dt><span aria-hidden="true">$ </span><code>{command}</code></dt>
-          <dd><span aria-hidden="true"># </span>{meaning}</dd>
+          <dd>{meaning}</dd>
         </div>
       ))}
     </dl>
-    <p class="small"><span class="badge">alpha</span> Try <code>jiji demo</code> offline. It uses real local Git branches and simulates the pull requests and CI.</p>
-  </div>
+    <p class="small">
+      <span class="badge">alpha</span> Try <code>jiji demo</code> offline. It uses local Git branches and simulates PRs and CI.
+      <a href={DOCS_URL + "/cli.md"}>Read the CLI guide</a>
+    </p>
+  </details>
 </section>
 
 <style>
-  .shell { align-self: start; }
-  dl {
-    display: grid;
-    gap: 11px;
-    font: 14px/1.55 var(--mono);
-    padding: clamp(18px, 3vw, 34px);
-    border-radius: 12px;
-    border: 1px solid var(--hairline);
-    background: var(--tint);
+  .intro, fieldset, label, summary { display: flex; align-items: center; }
+  .intro { justify-content: space-between; gap: 22px; margin-block: 16px 28px; }
+  .intro p { max-width: 68ch; }
+  fieldset { flex-shrink: 0; gap: 4px; padding: 3px; background: var(--tint); border: 1px solid var(--hairline); border-radius: 9px; }
+  label {
+    cursor: pointer;
+    position: relative;
+    font-size: 14px;
+    font-weight: 510;
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 7px 13px;
+    gap: 7px;
   }
-  dl > div { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  code { font-size: 1em; font-weight: 500; }
+  label:hover { color: var(--ink); }
+  label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+  label:has(:checked) { color: var(--ink); background: var(--paper); box-shadow: 0 0 0 1px var(--hairline), 0 1px 3px rgb(14 20 49 / .12); }
+  .blocked :global(svg) { color: light-dark(#bd313e, #ff8f93); }
+  .waiting :global(svg) { color: light-dark(#946005, #f8ba52); }
+  .land :global(svg) { color: light-dark(#087552, #58d5a0); }
+  section:not(:has([value="blocked"]:checked)) figure.blocked,
+  section:not(:has([value="waiting"]:checked)) figure.waiting,
+  section:not(:has([value="land"]:checked)) figure.land { display: none; }
+  @supports not selector(:has(*)) { fieldset { display: none; } }
+  figcaption { text-align: center; text-wrap: balance; margin-top: 18px; }
+  details { margin-top: 30px; background: var(--tint); padding-inline: clamp(16px, 2vw, 28px); border-radius: 9px; }
+  summary { list-style: none; padding-block: 17px; gap: 12px; font-size: 15px; font-weight: 530; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font: normal 20px/1 var(--mono); margin-left: auto; }
+  details[open] summary::after { content: "−"; }
+  summary:hover { color: var(--link); }
+  dl { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(3, auto); gap: 0 var(--gutter); }
+  dl > div { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; padding: 11px 0; border-top: 1px solid var(--hairline); font-size: 14px; }
+  dt { font-weight: 500; }
   dt span { color: var(--link); user-select: none; }
+  dt code { font-size: 14px; }
   dd { color: var(--muted); }
-  .shell p { margin-top: 15px; }
+  details p { padding-block: 12px 22px; }
   .badge { margin-right: 4px; }
-  @media (min-width: 791px) and (max-width: 1024px), (max-width: 600px) {
-    dl { font-size: 13px; padding: 19px; }
-    dl > div { grid-template-columns: auto 1fr; }
-    dd { text-align: right; }
-    dd span { display: none; }
+  @media (max-width: 960px) {
+    dl { display: block; }
+    .intro { flex-direction: column; align-items: flex-start; margin-bottom: 18px; }
   }
-  @media (max-width: 500px) {
-    dl { gap: 13px; font-size: 14px; }
-    dl > div { grid-template-columns: 1fr; gap: 1px; }
-    dd { text-align: left; font-size: 13px; padding-left: 2.2ch; }
+  @media (max-width: 460px) {
+    fieldset { width: 100%; }
+    label { flex: 1; justify-content: center; font-size: 13px; gap: 5px; padding-inline: 3px; }
+    figcaption { font-size: 13px; }
+    dl > div { display: block; }
+    dd { font-size: 13px; padding-left: 1.45em; margin-top: 3px; }
   }
 </style>

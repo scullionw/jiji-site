@@ -13,10 +13,18 @@ OUT="$(mktemp -d)"
 python3 scripts/screens/capture.py "$APP/target/debug/jiji-desktop" "$OUT"
 ```
 
-Inspect the six WebP files in `$OUT`. They should show a mixed schedule
-and formatting diff, just the formatting hunk checked for a split, and
-that hunk marked reviewed in the new parent. Then refresh the page assets
-and generate the 1200 × 630 link preview.
+Inspect the five views in both Paper and Midnight. Each 3200 × 1900
+WebP shows a complete 1600 × 950 window at 2× scale.
+
+- **graph** shows four side-by-side file diffs from a seven-file change.
+- **split** checks the three lines for a sticky header in the unified diff.
+  The adjacent filename edit stays unchecked.
+- **blocked**, **waiting** and **land** show the same two pull requests
+  with failing checks, pending checks and approval to land, respectively.
+  Both PRs should show their constituent changes.
+
+After inspecting the ten images, refresh the page assets and render the
+1200 × 630 link preview.
 
 ```sh
 cp "$OUT"/*.webp public/screens/
@@ -24,12 +32,17 @@ swift scripts/screens/og.swift public/og.png
 bun run build
 ```
 
-[metro.py](metro.py) creates a temporary local Git and jj repository with
-a fictional author. [capture.py](capture.py) drives a separate copy for
-each color scheme. It uses the real GPUI event loop, an isolated profile,
-offline mode and the headless renderer. It checks the resulting parent
-description and encodes each 2× capture losslessly with Sharp. If the
-layout changes, update the coordinates in the capture program.
+[workbench.py](workbench.py) creates a temporary Git and jj repository
+with a fictional author. [capture.py](capture.py) drives the real GPUI
+window with an isolated, offline profile. It performs the split and
+checks the parent patch. The landing screens use the app’s mock repository
+and forge, which supply the example PRs, checks and approvals without
+contacting GitHub. Sharp encodes the captures losslessly.
+
+After a layout change, check the input coordinates in the capture script
+and the landing detail in [Screenshot.astro](../../src/components/Screenshot.astro).
+The detail shows the verdict and landing order at the top right. The
+full-size links and tour always show the whole window.
 
 ## App README screenshots
 

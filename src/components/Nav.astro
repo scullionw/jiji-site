@@ -4,20 +4,23 @@ import Logo from "./Logo.astro";
 import { GITHUB_URL, RELEASES_URL, VERSION } from "../config";
 ---
 <a href="#main" class="skip">Skip to content</a>
-<header class="container">
-  <Logo />
-  <a class="version" href={RELEASES_URL + "/latest"}>v{VERSION}</a>
-  <nav aria-label="Main">
-    <a href="#features">Tour</a>
-    <a href="#downloads">Downloads</a>
-    <a href="#pricing">Pricing</a>
-    <a href="#faq">FAQ</a>
-    <a class="source" href={GITHUB_URL}><Icon name="github" size={19} /> GitHub</a>
-    <button id="scheme" aria-label="Switch color scheme" type="button" hidden>
-      <span class="moon"><Icon name="moon" /></span>
-      <span class="sun"><Icon name="sun" /></span>
-    </button>
-  </nav>
+<header>
+  <div class="container wide">
+    <Logo />
+    <a class="version" href={RELEASES_URL + "/latest"}>v{VERSION}</a>
+    <nav aria-label="Main">
+      <a href="#features">Workbench</a>
+      <a href="#stacks">Stacks</a>
+      <a href="#downloads">Downloads</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="source" href={GITHUB_URL}><Icon name="github" size={18} /> GitHub <Icon name="external" size={14} /></a>
+      <button id="scheme" aria-label="Switch color scheme" type="button" hidden>
+        <span class="moon"><Icon name="moon" /></span>
+        <span class="sun"><Icon name="sun" /></span>
+      </button>
+    </nav>
+  </div>
 </header>
 
 <script>
@@ -53,20 +56,24 @@ import { GITHUB_URL, RELEASES_URL, VERSION } from "../config";
 </script>
 
 <style>
-  header, nav, .source, button { display: flex; align-items: center; }
-  header { height: 70px; gap: 14px; }
-  .version { color: var(--muted); font: 13px var(--mono); }
+  .container, nav, .source, button { display: flex; align-items: center; }
+  header { border-bottom: 1px solid var(--hairline); }
+  .container { height: 64px; gap: 12px; }
+  .version { color: var(--muted); font: 12px var(--mono); }
   nav { gap: clamp(16px, 2.2vw, 32px); margin-left: auto; font-size: 14px; font-weight: 500; }
-  .source { color: var(--ink); gap: 7px; }
-  button { height: 36px; width: 36px; justify-content: center; border: 1px solid var(--hairline); border-radius: 50%; }
+  .source { color: var(--ink); gap: 7px; border-left: 1px solid var(--hairline); padding-left: clamp(16px, 2.2vw, 32px); }
+  .source :global(svg:last-child) { color: var(--muted); }
+  button { height: 36px; width: 36px; justify-content: center; border-radius: 7px; margin-inline: -12px -8px; }
   :global(.js) button[hidden] { display: flex !important; visibility: hidden; }
   button:hover { background: var(--tint); }
   .source:hover, .version:hover { color: var(--link); }
   :global([data-scheme="dark"]) .moon, :global([data-scheme="light"]) .sun { display: none; }
-  @media (max-width: 670px) {
-    header { height: 64px; }
+  @media (max-width: 765px) {
+    .container { height: 59px; }
+    .source { padding-left: 0; border: 0; }
+    .source :global(svg:last-child) { display: none; }
     nav a:not(.source, [href="#downloads"]) { display: none; }
     .version { display: none; }
   }
-  @media (max-width: 380px) { nav a[href="#downloads"] { display: none; } }
+  @media (max-width: 355px) { nav a[href="#downloads"] { display: none; } }
 </style>

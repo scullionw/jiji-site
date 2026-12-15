@@ -1,69 +1,58 @@
 ---
-import { GITHUB_URL, JJ_URL } from "../config";
+import { DOCS_URL, GITHUB_URL, JJ_URL } from "../config";
 
-const features = [
-  {
-    title: "Find a change",
-    body: "Filter the graph by bookmark, author or revset. Follow a change across rewrites and compare it with an earlier version.",
-    command: "jj log · jj evolog",
-  },
-  {
-    title: "Move a few lines",
-    body: "Split a file, a hunk or individual lines. Squash edits into another change, or let absorb match them to the changes that introduced them.",
-    command: "jj split · jj squash · jj absorb",
-  },
-  {
-    title: "Rebase a stack",
-    body: "Drag a change onto a new parent. See which descendants move with it, then inspect the result in the graph.",
-    command: "jj rebase",
-  },
-  {
-    title: "Resolve a conflict",
-    body: "Compare each side against the base. Resolve one region at a time, keep both sides or open your merge tool.",
-    command: "jj resolve",
-  },
-  {
-    title: "Review a diff",
-    body: "Switch between unified and side-by-side views. Read the whole stack as a single diff or trace a line back to its author.",
-    command: "jj diff · jj file annotate",
-  },
-  {
-    title: "Back out a rewrite",
-    body: "Inspect the operation log, undo a local edit or restore an earlier repository state. Remote pushes and merges stay put.",
-    command: "jj op log · jj undo",
-  },
+const shortcuts = [
+  ["Describe a change", "jj describe", "D"],
+  ["Split files, hunks or lines", "jj split", "X"],
+  ["Squash into another change", "jj squash", "S"],
+  ["Rebase a stack", "jj rebase", "R"],
+  ["Start a child change", "jj new", "N"],
+  ["Compare earlier versions", "jj evolog", "V"],
 ];
 ---
 
-<section class="container section" id="compat" aria-labelledby="compat-title">
-  <h2 id="compat-title">Alongside the jj CLI</h2>
-  <p class="intro">
-    <a href={JJ_URL}>Jujutsu</a> is a version control system that works with Git.
-    Jiji <a href={GITHUB_URL + "/blob/main/crates/jiji-core/src/jj.rs"}>embeds jj-lib 0.48</a>,
-    reads your revset aliases, and picks up changes from your editor and terminal.
-    Local rewrites appear in <code>jj op log</code>.
-  </p>
-  <ul>
-    {features.map(({ title, body, command }) => (
-      <li>
-        <h3>{title}</h3>
-        <p>{body}</p>
-        <code>{command}</code>
-      </li>
-    ))}
-  </ul>
+<section class="container section columns" id="compat" aria-labelledby="compat-title">
+  <div class="section-head">
+    <h2 id="compat-title">Alongside the jj CLI</h2>
+    <p>
+      Open a <a href={JJ_URL}>Jujutsu</a> repo or set one up in an existing Git checkout.
+      Jiji uses <a href={GITHUB_URL + "/blob/main/crates/jiji-core/src/jj.rs"}>jj-lib 0.48</a>
+      to read your revset aliases, immutable heads and merge tools.
+    </p>
+    <p>
+      Run <code>jj</code> in a terminal and the graph updates. Inspect rewrites
+      with <code>jj op log</code> and undo a local edit from Jiji’s status bar.
+    </p>
+    <p>
+      Drag a stack onto a new parent, preview which changes will absorb
+      your edits, or resolve conflicts one region at a time.
+    </p>
+    <p class="small"><a href={DOCS_URL + "/launch-review.md"}>Large-repository benchmarks</a></p>
+  </div>
+
+  <table aria-label="Jiji graph shortcuts and their jj commands">
+    <thead><tr><th scope="col">In the graph</th><th scope="col">In the terminal</th><th scope="col">Key</th></tr></thead>
+    <tbody>
+      {shortcuts.map(([action, command, key]) => (
+        <tr><th scope="row">{action}</th><td><code>{command}</code></td><td><kbd>{key}</kbd></td></tr>
+      ))}
+    </tbody>
+  </table>
 </section>
 
 <style>
-  .intro { margin-top: 16px; max-width: 72ch; font-size: 17px; }
-  ul { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px var(--gutter); margin-top: 36px; }
-  li { padding-top: 22px; border-top: 1px solid var(--hairline); display: flex; flex-direction: column; }
-  li p { margin-block: 10px 14px; }
-  li code { color: var(--link); margin-top: auto; font-size: 13px; }
-  @media (max-width: 920px) { ul { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 584px) {
-    ul { grid-template-columns: 1fr; gap: 20px; margin-top: 25px; }
-    li { padding-top: 19px; }
-    li p { margin-block: 6px 9px; }
+  .section { border-top: none; align-items: start; }
+  table { border-collapse: collapse; text-align: left; font-size: 15px; }
+  th, td { padding: 12px 0; border-bottom: 1px solid var(--hairline); }
+  th { font-weight: 500; color: var(--ink); padding-right: 12px; }
+  thead th { font-size: 13px; color: var(--muted); padding-top: 4px; font-weight: 500; }
+  tr > :last-child { text-align: center; padding-right: 0; width: 3em; }
+  code { white-space: nowrap; }
+  td code { color: var(--link); }
+  kbd { display: inline-block; min-width: 1.9em; padding: 4px; background: var(--tint); }
+  @media (max-width: 500px) {
+    table { font-size: 14px; }
+    thead th { font-size: 12px; }
+    tr > :last-child { width: 2.5em; }
   }
 </style>

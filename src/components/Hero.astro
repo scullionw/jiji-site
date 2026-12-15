@@ -5,61 +5,105 @@ import { MAC_URL, WINDOWS } from "../config";
 ---
 
 <section class="hero" aria-labelledby="title">
-  <div class="container">
+  <div class="container wide">
     <div class="intro">
-      <h1 id="title">A desktop workbench for <span>Jujutsu</span></h1>
-      <p class="lead">
-        Read diffs alongside the graph, split a change by line, and turn a stack
-        into pull requests. Keep using your existing repo and jj config.
-      </p>
-      <div class="actions" aria-label="Download Jiji">
-        <a class="btn primary" href={MAC_URL} title="Signed DMG for Apple Silicon" aria-label="Download for macOS on Apple Silicon">
-          <Icon name="apple" size={20} /> Download for macOS
-        </a>
-        <a class="btn" href="#linux">
-          <Icon name="linux" size={20} /> Linux <span class="badge">alpha</span>
-        </a>
-        <a class="btn" href={WINDOWS.url} title="Portable ZIP for Windows x64" aria-label="Download Windows alpha for x64 as a ZIP">
-          <Icon name="windows" size={17} /> Windows <span class="badge">alpha</span>
-        </a>
+      <div class="copy">
+        <h1 id="title">A native workbench for <span>Jujutsu</span></h1>
+        <p class="lead">
+          Read side-by-side diffs, split by line, and land stacked GitHub PRs.
+          <span>Built in Rust with GPUI and jj-lib. Free to use, with no app telemetry.</span>
+        </p>
       </div>
-      <p class="small">Free to use. No in-app telemetry. Built with Rust and GPUI.
-        <a href="#downloads">All downloads and signatures</a>
-      </p>
+      <svg class="history" viewBox="0 0 244 100" fill="none" stroke-width="2" aria-hidden="true">
+        <path stroke="var(--edge)" stroke-dasharray="3 4" d="M0 55H244" />
+        <path stroke="var(--muted)" d="M24 55H220" />
+        <g stroke="var(--accent)">
+          <path d="M42 55c29 0 25-35 54-35h50c29 0 25 35 54 35"/>
+          <circle cx="96" cy="20" r="5" />
+          <circle cx="146" cy="20" r="5" fill="var(--accent)" />
+        </g>
+        <g stroke="#24a88d">
+          <path d="M78 55c30 0 24 28 55 28h39"/>
+          <circle cx="135" cy="83" r="5" />
+          <circle cx="172" cy="83" r="5" fill="#24a88d" />
+        </g>
+        <circle cx="24" cy="55" r="4" fill="var(--body)" />
+        <circle cx="78" cy="55" r="4" fill="var(--body)" />
+        <circle cx="121" cy="55" r="4" fill="var(--body)" />
+        <path d="m210 55 7-7 7 7-7 7z" fill="var(--ink)" />
+      </svg>
+      <div class="install">
+        <a class="btn primary" href={MAC_URL} title="Signed DMG for Apple Silicon" aria-label="Download for macOS on Apple Silicon">
+          <Icon name="apple" size={21} /> Download for macOS <Icon name="download" size={17} />
+        </a>
+        <div class="alphas">
+          <a href="#linux" aria-label="Linux alpha downloads">
+            <Icon name="linux" size={18} /> Linux <span class="badge">alpha</span>
+          </a>
+          <a href={WINDOWS.url} title="Portable ZIP for Windows x64" aria-label="Windows alpha download for x64 as a ZIP">
+            <Icon name="windows" size={15} /> Windows <span class="badge">alpha</span>
+          </a>
+        </div>
+      </div>
     </div>
     <Tour />
   </div>
 </section>
 
 <style>
-  .hero { padding-top: clamp(30px, 3.3vw, 50px); padding-bottom: var(--space); }
-  .intro { text-align: center; }
-  h1 { font-size: clamp(42px, 4.6vw, 62px); letter-spacing: -.04em; font-weight: 650; }
+  .hero {
+    padding-block: clamp(25px, 2.6vw, 40px) clamp(36px, 4vw, 68px);
+    background: linear-gradient(var(--paper) 52%, var(--tint));
+  }
+  .intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 26px;
+  }
+  h1 { font-size: clamp(36px, 3.65vw, 56px); letter-spacing: -.032em; font-weight: 620; }
+  .history { flex: 0 1 232px; min-width: 0; opacity: .8; }
+  .history circle:not([fill]) { fill: var(--paper); }
+  @media (min-width: 1160px) { .copy { flex-shrink: 0; max-width: 65%; } }
+  @media (max-width: 1159px) { .history { display: none; } }
   h1 span { color: var(--accent); }
   .lead {
-    margin: 16px auto 0;
-    max-width: 62ch;
-    font-size: clamp(17px, 1.45vw, 19px);
-    line-height: 1.52;
-    letter-spacing: -.01em;
-    text-wrap: balance;
+    margin-top: 11px;
+    max-width: 61ch;
+    font-size: clamp(16px, 1.32vw, 19px);
+    line-height: 1.46;
+    letter-spacing: -.008em;
   }
-  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
-  .small { margin-top: 12px; }
-  .small a { margin-left: .4em; }
-  @media (max-width: 730px) {
-    h1 { max-width: 16ch; margin-inline: auto; line-height: 1.06; font-size: clamp(30px, 9.2vw, 50px); }
-    .lead { max-width: 47ch; text-wrap: pretty; }
+  @media (min-width: 1100px) { .lead span { display: block; } }
+  .install { flex-shrink: 0; }
+  .primary { height: 48px; gap: 10px; padding-inline: 18px; }
+  .primary :global(svg:last-child) { margin-left: 8px; }
+  .alphas, .alphas a { display: flex; align-items: center; }
+  .alphas { justify-content: center; gap: 11px; margin-top: 8px; }
+  .alphas a { font-size: 14px; font-weight: 500; gap: 6px; padding-block: 6px; }
+  .alphas a + a { margin-left: 5px; }
+  @media (min-width: 941px) and (max-height: 830px) {
+    .hero { padding-top: 22px; }
+    h1 { font-size: clamp(36px, 3.4vw, 48px); }
+    .lead { margin-top: 8px; font-size: 17px; }
   }
-  @media (max-width: 605px) {
-    .actions { display: grid; grid-template-columns: 1fr 1.1fr; max-width: 367px; margin-inline: auto; gap: 9px; }
-    .primary { grid-column: 1 / -1; }
-    .btn { padding-inline: 8px; gap: 7px; font-size: 14px; }
-    .small { max-width: 350px; margin-inline: auto; font-size: 13px; }
-    .small a { display: block; margin-left: 0; }
+  @media (max-width: 940px) {
+    h1 { max-width: 15ch; font-size: clamp(37px, 5vw, 46px); line-height: 1.06; }
+    .lead { max-width: 48ch; text-wrap: balance; }
   }
-  @media (max-width: 350px) {
-    .btn { gap: 5px; padding-inline: 4px; font-size: 13px; }
-    .actions { gap: 7px; }
+  @media (max-width: 760px) {
+    .intro { flex-direction: column; align-items: start; gap: 20px; }
+    h1 { max-width: none; font-size: clamp(37px, 6vw, 42px); }
+    .lead { max-width: 60ch; font-size: 16px; margin-top: 12px; }
+    .install { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+    .alphas { margin-top: 0; }
+  }
+  @media (max-width: 594px) {
+    .intro { text-align: center; align-items: center; }
+    h1 { max-width: 15ch; margin-inline: auto; font-size: clamp(33px, 9.5vw, 45px); }
+    .lead { text-wrap: balance; }
+    .install { flex-direction: column; gap: 5px; }
+    .primary { height: 46px; }
+    .alphas a { min-height: 38px; }
   }
 </style>
